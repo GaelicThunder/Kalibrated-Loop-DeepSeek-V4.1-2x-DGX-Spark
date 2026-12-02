@@ -1,23 +1,43 @@
 Kalibrated Loop — DeepSeek-V4.1-Flash-1017 Recurrent-Depth Looping on 2x DGX Spark
 Copyright 2026 GaelicThunder
 
-This project builds on and gratefully credits the following open-source works:
+This project builds on and gratefully credits every upstream author in the stack:
 
-1. R5-A@300 Loop Adapter & Recurrent-Depth Recipe
-   - Author: Jason Titus (jasontitus)
+1. R5-A@300 Loop Adapter Weights & Recurrent-Depth Training Recipe
+   - Author: Jason Titus (GitHub: jasontitus)
    - Repositories: https://github.com/jasontitus/dsv41-loop-eval
                    https://github.com/jasontitus/mlx-stq-trainer
-   - The R5-A@300 adapter weights (sushi-dsv41-loop-v1, step 300) were trained and
-     released by Jason Titus. Kalibrated Loop does not claim authorship of those weights.
+   - The R5-A@300 adapter weights (sushi-dsv41-loop-v1, step 300, 35.4M FP32 params)
+     were trained and released by Jason Titus. Kalibrated Loop does not claim
+     authorship of those weights.
 
-2. TensorFold (Native Zig DeepSeek-V4.1 Engine)
-   - Author: Bertholomus (bertholomus)
+2. sushi-dsv41-loop-v1 Format & Zig Loop Reference (PR #280)
+   - Author: Beamsters (GitHub: beamivalice, X: @Beamsters1)
+   - Repository: https://github.com/beamivalice/sushi
+
+3. TensorFold (Upstream Inference Engine)
+   - Author: Ash Hart (GitHub: ashhart, X: @ashxhart, https://tensorfold.dev)
+   - Repository: https://github.com/ashhart/TensorFold
    - License: Apache-2.0
 
-3. 2x DGX Spark Patch Series (next6, NVMe KV Spill, CUDA Graph Cap, RDMA Idle Nap)
-   - Author: MiaAI-Lab
+4. Native Zig DeepSeek-V4.1 TP2 CUDA Engine & BLACKFOLD Optimizations
+   - Authors: Bertholomus AI (GitHub: bertholomus, X: @bertholomusai)
+              Blackwellboy (BLACKFOLD recipe, TF_DS_ENGRAM_LEAD, TF_FILL_CHUNKS, TF_DS_SOLO_OVERHEAD)
+   - Repository: https://github.com/bertholomus/TensorFold (branch deepseek-v41-zig)
+   - License: Apache-2.0
+
+5. 2x DGX Spark Patch Series (next6: NVMe KV Spill, CUDA Graph Cap, RDMA Idle Nap, Draft Calibration)
+   - Author: MiaAI-Lab (GitHub: MiaAI-Lab, X: @MiaAI_lab)
    - Repository: https://github.com/MiaAI-Lab/DeepSeek-v4.1-Flash-1017-2x-DGX-Sparks
    - License: MIT
 
-4. DeepSeek-V4.1-Flash-1017 Base & EXL3 2.9 bpw Plus-Ten + Keys
-   - DeepSeek-AI, LibertAIDAI, and drowzeys.
+6. Python TensorFold deepseek-v41-tp2 Branch & Container Recipe (used by python_oracle/)
+   - Authors: JJ Eaton (GitHub/X: jayleaton) and Luis Catacora (GitHub/X: lucataco)
+
+7. Base Model, EXL3 2.9 bpw Plus-Ten Quantization & Keys Abliteration
+   - DeepSeek-AI (deepseek-ai/DeepSeek-V4.1-Flash-1017)
+   - LibertAIDAI (Plus-Ten EXL3 2.9 bpw)
+   - drowzeys (https://huggingface.co/drowzeys/keys-DeepSeek-V4.1-Flash-1017-Abliterated)
+
+8. Community Discovery / Spotlight
+   - Ivan Fioravanti (X: @ivanfioravanti)

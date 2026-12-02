@@ -122,8 +122,14 @@ All comparisons are same-cluster, same-weights (`Plus-Ten EXL3 2.9 bpw + Keys wo
 
 ## Credits & License
 
-- **Loop adapter weights (`R5-A@300`) & training methodology:** **Jason Titus** ([`jasontitus/dsv41-loop-eval`](https://github.com/jasontitus/dsv41-loop-eval), [`jasontitus/mlx-stq-trainer`](https://github.com/jasontitus/mlx-stq-trainer)) and the `sushi` recurrent-depth loop ecosystem.
-- **Native Zig TensorFold DeepSeek-V4.1 engine:** **Bertholomus** (`TensorFold`).
-- **2× DGX Spark patch series (`next6`, NVMe spill, CUDA graph cap, RDMA nap):** **MiaAI-Lab** (`DeepSeek-v4.1-Flash-1017-2x-DGX-Sparks`).
-- **EXL3 2.9 bpw Plus-Ten & Keys abliteration:** **LibertAIDAI** and **drowzeys**.
+This port stands directly on the work of a remarkable open-source community — full credit to every upstream author:
+
+- **Loop adapter weights (`R5-A@300`, 35.4M FP32) & recurrent-depth training:** **Jason Titus** ([`jasontitus/dsv41-loop-eval`](https://github.com/jasontitus/dsv41-loop-eval), [`jasontitus/mlx-stq-trainer`](https://github.com/jasontitus/mlx-stq-trainer)) — trained and released the `R5-A@300` checkpoint.
+- **`sushi-dsv41-loop-v1` format & Zig loop reference (`sushi` PR #280):** **Beamsters** ([`beamivalice/sushi`](https://github.com/beamivalice/sushi), `@Beamsters1`).
+- **TensorFold:** **Ash Hart** ([`ashhart/TensorFold`](https://github.com/ashhart/TensorFold), `@ashxhart`).
+- **Native Zig DeepSeek-V4.1 TP2 CUDA engine & DGX Spark optimizations:** **Bertholomus AI** ([`bertholomus/TensorFold`](https://github.com/bertholomus/TensorFold) `deepseek-v41-zig`, `@bertholomusai`) and **Blackwellboy** (`BLACKFOLD` recipe, `TF_DS_ENGRAM_LEAD`, `TF_FILL_CHUNKS`, `TF_DS_SOLO_OVERHEAD`).
+- **2× DGX Spark `next6` patch series (NVMe KV spill, CUDA graph cap, RDMA nap, draft calibration):** **MiaAI-Lab** ([`MiaAI-Lab/DeepSeek-v4.1-Flash-1017-2x-DGX-Sparks`](https://github.com/MiaAI-Lab/DeepSeek-v4.1-Flash-1017-2x-DGX-Sparks), `@MiaAI_lab`).
+- **Python TensorFold `deepseek-v41-tp2` branch & container recipe (used by `python_oracle/`):** **JJ Eaton** (`@jayleaton`) and **Luis Catacora** (`@lucataco`).
+- **Base model, EXL3 2.9 bpw Plus-Ten & Keys abliteration:** **DeepSeek-AI** (`DeepSeek-V4.1-Flash-1017`), **LibertAIDAI**, and **drowzeys** ([`drowzeys/keys-DeepSeek-V4.1-Flash-1017-Abliterated`](https://huggingface.co/drowzeys/keys-DeepSeek-V4.1-Flash-1017-Abliterated)).
+- **Discovery / spotlight:** **Ivan Fioravanti** (`@ivanfioravanti`).
 - **License:** Apache-2.0 (see [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE)).
