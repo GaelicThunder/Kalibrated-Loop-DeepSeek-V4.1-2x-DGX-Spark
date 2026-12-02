@@ -1,0 +1,105 @@
+{
+ "passed": true,
+ "t": "2026-12-02 12:17:39",
+ "checks": [
+  {
+   "check": "text stock==zero",
+   "id": "g0_code",
+   "passed": true,
+   "detail": "identical (557 chars)",
+   "stock": "",
+   "zero": ""
+  },
+  {
+   "check": "nll stock==zero",
+   "id": "g0_code",
+   "passed": true,
+   "detail": "|dNLL|=0.00e+00 (n=61) top5 same",
+   "nll_stock": 4.102328941470287,
+   "nll_zero": 4.102328941470287,
+   "top5_stock": [
+    2581,
+    50249,
+    128822,
+    40593,
+    671
+   ],
+   "top5_zero": [
+    2581,
+    50249,
+    128822,
+    40593,
+    671
+   ]
+  },
+  {
+   "check": "text stock==zero",
+   "id": "g0_it",
+   "passed": true,
+   "detail": "identical (542 chars)",
+   "stock": "Di giorno il cielo appare azzurro perché le molecole dell’atmosfera diffondono molto più efficacemente la luce blu rispetto a quella rossa, e questa luce diffusa arriva ai nostri occhi da tutte le direzioni. Al tramonto il Sole è basso e la luce attraversa uno spessore d’atmosfera molto maggiore, così la componente blu",
+   "zero": "Di giorno il cielo appare azzurro perché le molecole dell’atmosfera diffondono molto più efficacemente la luce blu rispetto a quella rossa, e questa luce diffusa arriva ai nostri occhi da tutte le direzioni. Al tramonto il Sole è basso e la luce attraversa uno spessore d’atmosfera molto maggiore, così la componente blu"
+  },
+  {
+   "check": "nll stock==zero",
+   "id": "g0_it",
+   "passed": true,
+   "detail": "|dNLL|=0.00e+00 (n=60) top5 same",
+   "nll_stock": 4.1963963826497395,
+   "nll_zero": 4.1963963826497395,
+   "top5_stock": [
+    2581,
+    4484,
+    19,
+    50249,
+    128822
+   ],
+   "top5_zero": [
+    2581,
+    4484,
+    19,
+    50249,
+    128822
+   ]
+  },
+  {
+   "check": "text stock==zero",
+   "id": "g0_math",
+   "passed": true,
+   "detail": "identical (363 chars)",
+   "stock": "13:05 − 09:40 = 3 hours 25 minutes = 205 minutes.  \nAnswer: 205 minutes.",
+   "zero": "13:05 − 09:40 = 3 hours 25 minutes = 205 minutes.  \nAnswer: 205 minutes."
+  },
+  {
+   "check": "nll stock==zero",
+   "id": "g0_math",
+   "passed": true,
+   "detail": "|dNLL|=0.00e+00 (n=67) top5 same",
+   "nll_stock": 4.060172920796409,
+   "nll_zero": 4.060172920796409,
+   "top5_stock": [
+    2581,
+    128822,
+    1350,
+    907,
+    271
+   ],
+   "top5_zero": [
+    2581,
+    128822,
+    1350,
+    907,
+    271
+   ]
+  },
+  {
+   "check": "r5a live",
+   "id": "g0_code",
+   "passed": true,
+   "detail": "non-empty reply (differs vs stock), NLL 4.0459 vs stock 4.1023 (d=-5.65e-02)",
+   "nll_r5a": 4.045871922227203,
+   "nll_stock": 4.102328941470287,
+   "r5a": "def is_palindrome(s: str) -> bool:\n    filtered"
+  }
+ ]
+}

@@ -1,0 +1,422 @@
+{
+  "label": "r5a",
+  "server": "http://127.0.0.1:18893",
+  "ts": "2026-12-02 18:13:05",
+  "gate0": [
+    {
+      "id": "g0_code",
+      "sha": "ff594587d7d2a869",
+      "chars": 139,
+      "content": "```python\ndef is_palindrome(s: str) -> bool:\n    filtered = [c.lower() for c in s if c.isalnum()]\n    return filtered == filtered[::-1]\n```",
+      "ct": 42,
+      "wall_s": 1.229,
+      "speculative": {
+        "rounds": 8,
+        "drafted": 40,
+        "accepted": 34,
+        "acceptance_rate": 0.85,
+        "tokens_per_round": 5.25
+      },
+      "tensorfold": {
+        "enable_thinking": false,
+        "reasoning_effort": "none",
+        "engine": "lanes",
+        "tokens_per_second": 62.292556197089034,
+        "seconds": 1.227768682,
+        "prefill_seconds": 0.569452052,
+        "prefill_widths": [],
+        "prefill_raised": [],
+        "time_to_first_token": 0.570011942,
+        "sampling": "greedy",
+        "drafts": true,
+        "token_sha": "43a098c8e86a",
+        "min_rows": 6
+      },
+      "mean_nll": 3.5392301691484005,
+      "n_tokens": 35,
+      "sum_logprob": -123.87305592019402
+    },
+    {
+      "id": "g0_it",
+      "sha": "c424ab32e2cbc886",
+      "chars": 468,
+      "content": "Di giorno il cielo appare azzurro perché le molecole dell'atmosfera diffondono molto più efficacemente le lunghezze d'onda corte (blu) della luce solare rispetto a quelle lunghe. Al tramonto, la luce del Sole attraversa uno spessore d'atmosfera molto maggiore, per cui il blu viene quasi completamente disperso e restano visibili le lunghezze d'onda lunghe, come il rosso e l'arancione. Questo fenomeno è noto come diffusione di Rayleigh e spiega entrambi gli effetti.",
+      "ct": 126,
+      "wall_s": 2.875,
+      "speculative": {
+        "rounds": 54,
+        "drafted": 112,
+        "accepted": 72,
+        "acceptance_rate": 0.6428571428571429,
+        "tokens_per_round": 2.3333333333333335
+      },
+      "tensorfold": {
+        "enable_thinking": false,
+        "reasoning_effort": "none",
+        "engine": "lanes",
+        "tokens_per_second": 47.394651439876846,
+        "seconds": 2.874100695,
+        "prefill_seconds": 0.236556289,
+        "prefill_widths": [],
+        "prefill_raised": [],
+        "time_to_first_token": 0.237136356,
+        "sampling": "greedy",
+        "drafts": true,
+        "token_sha": "788da097001a",
+        "min_rows": 2
+      },
+      "mean_nll": 3.7580729001185214,
+      "n_tokens": 34,
+      "sum_logprob": -127.77447860402972
+    },
+    {
+      "id": "g0_math",
+      "sha": "b84d15263d88cf18",
+      "chars": 55,
+      "content": "13:05 - 09:40 = 3 hours 25 minutes = 205 minutes.  \n205",
+      "ct": 23,
+      "wall_s": 0.64,
+      "speculative": {
+        "rounds": 7,
+        "drafted": 29,
+        "accepted": 16,
+        "acceptance_rate": 0.5517241379310345,
+        "tokens_per_round": 3.2857142857142856
+      },
+      "tensorfold": {
+        "enable_thinking": false,
+        "reasoning_effort": "none",
+        "engine": "lanes",
+        "tokens_per_second": 52.14904260852697,
+        "seconds": 0.638690543,
+        "prefill_seconds": 0.216703835,
+        "prefill_widths": [],
+        "prefill_raised": [],
+        "time_to_first_token": 0.217493903,
+        "sampling": "greedy",
+        "drafts": true,
+        "token_sha": "4a9e892d0139",
+        "min_rows": 4
+      },
+      "mean_nll": 3.6097538170687606,
+      "n_tokens": 41,
+      "sum_logprob": -147.9999064998192
+    }
+  ],
+  "nll": [
+    {
+      "id": "code_intervals",
+      "domain": "code",
+      "start_pos": 46,
+      "prompt_tokens": 121,
+      "mean_nll": 1.0798980205130078,
+      "sum_logprob": -80.99235153847559,
+      "n_tokens": 75,
+      "wall_s": 0.52
+    },
+    {
+      "id": "code_cpp_overflow",
+      "domain": "code",
+      "start_pos": 101,
+      "prompt_tokens": 120,
+      "mean_nll": 1.9444118290609724,
+      "sum_logprob": -36.94382475215848,
+      "n_tokens": 19,
+      "wall_s": 0.476
+    },
+    {
+      "id": "it_pompa_calore",
+      "domain": "italian",
+      "start_pos": 35,
+      "prompt_tokens": 112,
+      "mean_nll": 1.2423751629689574,
+      "sum_logprob": -95.66288754860972,
+      "n_tokens": 77,
+      "wall_s": 0.451
+    },
+    {
+      "id": "it_porto_trieste",
+      "domain": "italian",
+      "start_pos": 27,
+      "prompt_tokens": 115,
+      "mean_nll": 1.2319447575315126,
+      "sum_logprob": -108.41113866277311,
+      "n_tokens": 88,
+      "wall_s": 0.481
+    }
+  ],
+  "mtp": [
+    {
+      "id": "it_prose",
+      "finish": "length",
+      "ct": 600,
+      "rt": 388,
+      "wall_s": 15.384,
+      "wall_tok_s": 39.0,
+      "speculative": {
+        "rounds": 313,
+        "drafted": 520,
+        "accepted": 286,
+        "acceptance_rate": 0.55,
+        "tokens_per_round": 1.9169329073482428
+      },
+      "tensorfold": {
+        "enable_thinking": true,
+        "reasoning_effort": "high",
+        "engine": "lanes",
+        "tokens_per_second": 40.84762545058354,
+        "seconds": 15.380817102,
+        "prefill_seconds": 0.71643427,
+        "prefill_widths": [],
+        "prefill_raised": [],
+        "time_to_first_token": 0.717604403,
+        "sampling": "exact",
+        "drafts": true,
+        "token_sha": "1037eee89331",
+        "min_rows": 1
+      },
+      "tool_calls": 0,
+      "chars": 664,
+      "sha": "2b50ad7dd689c43b",
+      "preview": "**La notte della bora**\n\nLa bora arrivò su Trieste come un pettine che rovescia le tegole: prima un sibilo nei vicoli, poi un colpo secco contro le imposte. Nora alzò gli occhi dalla lente. Nella bott"
+    },
+    {
+      "id": "it_reason",
+      "finish": "stop",
+      "ct": 632,
+      "rt": 308,
+      "wall_s": 10.934,
+      "wall_tok_s": 57.8,
+      "speculative": {
+        "rounds": 192,
+        "drafted": 619,
+        "accepted": 439,
+        "acceptance_rate": 0.7092084006462036,
+        "tokens_per_round": 3.2916666666666665
+      },
+      "tensorfold": {
+        "enable_thinking": true,
+        "reasoning_effort": "high",
+        "engine": "lanes",
+        "tokens_per_second": 60.29968867483841,
+        "seconds": 10.931473966,
+        "prefill_seconds": 0.467043493,
+        "prefill_widths": [],
+        "prefill_raised": [],
+        "time_to_first_token": 0.467931832,
+        "sampling": "exact",
+        "drafts": true,
+        "token_sha": "38d6dbebdf7a",
+        "min_rows": 2
+      },
+      "tool_calls": 0,
+      "chars": 808,
+      "sha": "1f9c1b400fc4505b",
+      "preview": "Calcoliamo le velocità di riempimento/svuotamento in vasche all’ora:\n\n- Primo rubinetto: \\(1/6\\) vasca/ora\n- Secondo rubinetto: \\(1/4\\) vasca/ora\n- Scarico: \\(-1/12\\) vasca/ora\n\na) Con tutto aperto, l"
+    },
+    {
+      "id": "tool_it",
+      "finish": "tool_calls",
+      "ct": 396,
+      "rt": 145,
+      "wall_s": 6.348,
+      "wall_tok_s": 62.4,
+      "speculative": {
+        "rounds": 87,
+        "drafted": 382,
+        "accepted": 309,
+        "acceptance_rate": 0.8089005235602095,
+        "tokens_per_round": 4.551724137931035
+      },
+      "tensorfold": {
+        "enable_thinking": true,
+        "reasoning_effort": "high",
+        "engine": "lanes",
+        "tokens_per_second": 72.0106680227842,
+        "seconds": 6.344804599,
+        "prefill_seconds": 0.85947538,
+        "prefill_widths": [],
+        "prefill_raised": [],
+        "time_to_first_token": 0.861384509,
+        "sampling": "exact",
+        "drafts": true,
+        "token_sha": "37882d8d197b",
+        "min_rows": 3
+      },
+      "tool_calls": 1,
+      "chars": 0,
+      "sha": "944f615111f5257c",
+      "preview": ""
+    },
+    {
+      "id": "tool_code",
+      "finish": "tool_calls",
+      "ct": 269,
+      "rt": 119,
+      "wall_s": 5.077,
+      "wall_tok_s": 53.0,
+      "speculative": {
+        "rounds": 69,
+        "drafted": 258,
+        "accepted": 200,
+        "acceptance_rate": 0.7751937984496124,
+        "tokens_per_round": 3.898550724637681
+      },
+      "tensorfold": {
+        "enable_thinking": true,
+        "reasoning_effort": "high",
+        "engine": "lanes",
+        "tokens_per_second": 63.70211995737319,
+        "seconds": 5.073326953,
+        "prefill_seconds": 0.866199024,
+        "prefill_widths": [],
+        "prefill_raised": [],
+        "time_to_first_token": 0.869268254,
+        "sampling": "exact",
+        "drafts": true,
+        "token_sha": "bb8b78e963ac",
+        "min_rows": 2
+      },
+      "tool_calls": 1,
+      "chars": 0,
+      "sha": "f44bcbfc57418c99",
+      "preview": ""
+    },
+    {
+      "id": "code_dijkstra",
+      "finish": "stop",
+      "ct": 601,
+      "rt": 439,
+      "wall_s": 10.636,
+      "wall_tok_s": 56.5,
+      "speculative": {
+        "rounds": 181,
+        "drafted": 578,
+        "accepted": 419,
+        "acceptance_rate": 0.7249134948096886,
+        "tokens_per_round": 3.320441988950276
+      },
+      "tensorfold": {
+        "enable_thinking": true,
+        "reasoning_effort": "high",
+        "engine": "lanes",
+        "tokens_per_second": 58.70849878229371,
+        "seconds": 10.633368556,
+        "prefill_seconds": 0.413355531,
+        "prefill_widths": [],
+        "prefill_raised": [],
+        "time_to_first_token": 0.413957533,
+        "sampling": "exact",
+        "drafts": true,
+        "token_sha": "36624ed4bc19",
+        "min_rows": 2
+      },
+      "tool_calls": 0,
+      "chars": 555,
+      "sha": "bb7264bb2f0771f4",
+      "preview": "```python\nimport heapq\n\ndef dijkstra(graph: dict[str, list[tuple[str, int]]], src: str) -> dict[str, int]:\n    \"\"\"Return shortest distances from src to all reachable nodes.\"\"\"\n    dist: dict[str, int]"
+    },
+    {
+      "id": "code_lru",
+      "finish": "stop",
+      "ct": 603,
+      "rt": 207,
+      "wall_s": 9.527,
+      "wall_tok_s": 63.3,
+      "speculative": {
+        "rounds": 154,
+        "drafted": 560,
+        "accepted": 449,
+        "acceptance_rate": 0.8017857142857143,
+        "tokens_per_round": 3.9155844155844157
+      },
+      "tensorfold": {
+        "enable_thinking": true,
+        "reasoning_effort": "high",
+        "engine": "lanes",
+        "tokens_per_second": 66.22284295525704,
+        "seconds": 9.525676889,
+        "prefill_seconds": 0.43505132,
+        "prefill_widths": [],
+        "prefill_raised": [],
+        "time_to_first_token": 0.435985627,
+        "sampling": "exact",
+        "drafts": true,
+        "token_sha": "cca01af3f0fe",
+        "min_rows": 2
+      },
+      "tool_calls": 0,
+      "chars": 1523,
+      "sha": "f3c47f8f15ea62ea",
+      "preview": "```python\nclass _Node:\n    __slots__ = (\"key\", \"val\", \"prev\", \"next\")\n    def __init__(self, key=0, val=0):\n        self.key = key\n        self.val = val\n        self.prev = None\n        self.next = N"
+    },
+    {
+      "id": "en_prose_mtp",
+      "finish": "length",
+      "ct": 700,
+      "rt": 700,
+      "wall_s": 15.233,
+      "wall_tok_s": 46.0,
+      "speculative": {
+        "rounds": 297,
+        "drafted": 631,
+        "accepted": 403,
+        "acceptance_rate": 0.6386687797147385,
+        "tokens_per_round": 2.356902356902357
+      },
+      "tensorfold": {
+        "enable_thinking": true,
+        "reasoning_effort": "high",
+        "engine": "lanes",
+        "tokens_per_second": 46.77447275609211,
+        "seconds": 15.230132217,
+        "prefill_seconds": 0.286056467,
+        "prefill_widths": [],
+        "prefill_raised": [],
+        "time_to_first_token": 0.286833766,
+        "sampling": "exact",
+        "drafts": true,
+        "token_sha": "d435a35f9403",
+        "min_rows": 1
+      },
+      "tool_calls": 0,
+      "chars": 0,
+      "sha": "3d72eff74bd11f7e",
+      "preview": ""
+    },
+    {
+      "id": "en_math_mtp",
+      "finish": "stop",
+      "ct": 170,
+      "rt": 77,
+      "wall_s": 2.615,
+      "wall_tok_s": 65.0,
+      "speculative": {
+        "rounds": 38,
+        "drafted": 154,
+        "accepted": 132,
+        "acceptance_rate": 0.8571428571428571,
+        "tokens_per_round": 4.473684210526316
+      },
+      "tensorfold": {
+        "enable_thinking": true,
+        "reasoning_effort": "high",
+        "engine": "lanes",
+        "tokens_per_second": 74.91150770084803,
+        "seconds": 2.613906737,
+        "prefill_seconds": 0.357888601,
+        "prefill_widths": [],
+        "prefill_raised": [],
+        "time_to_first_token": 0.358492299,
+        "sampling": "greedy",
+        "drafts": true,
+        "token_sha": "d22332eb7744",
+        "min_rows": 2
+      },
+      "tool_calls": 0,
+      "chars": 234,
+      "sha": "b6e7f30bbcd0afb5",
+      "preview": "Total ways to draw 3 marbles from 12:\n\n\\[\n\\binom{12}{3}=220\n\\]\n\nWays to draw exactly 2 red and 1 blue:\n\n\\[\n\\binom{5}{2}\\binom{7}{1}=10\\cdot 7=70\n\\]\n\nSo the probability is:\n\n\\[\n\\frac{70}{220}=\\frac{7}{"
+    }
+  ]
+}

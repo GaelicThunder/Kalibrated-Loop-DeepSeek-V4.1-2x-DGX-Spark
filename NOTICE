@@ -1,0 +1,23 @@
+Kalibrated Loop — DeepSeek-V4.1-Flash-1017 Recurrent-Depth Looping on 2x DGX Spark
+Copyright 2026 GaelicThunder
+
+This project builds on and gratefully credits the following open-source works:
+
+1. R5-A@300 Loop Adapter & Recurrent-Depth Recipe
+   - Author: Jason Titus (jasontitus)
+   - Repositories: https://github.com/jasontitus/dsv41-loop-eval
+                   https://github.com/jasontitus/mlx-stq-trainer
+   - The R5-A@300 adapter weights (sushi-dsv41-loop-v1, step 300) were trained and
+     released by Jason Titus. Kalibrated Loop does not claim authorship of those weights.
+
+2. TensorFold (Native Zig DeepSeek-V4.1 Engine)
+   - Author: Bertholomus (bertholomus)
+   - License: Apache-2.0
+
+3. 2x DGX Spark Patch Series (next6, NVMe KV Spill, CUDA Graph Cap, RDMA Idle Nap)
+   - Author: MiaAI-Lab
+   - Repository: https://github.com/MiaAI-Lab/DeepSeek-v4.1-Flash-1017-2x-DGX-Sparks
+   - License: MIT
+
+4. DeepSeek-V4.1-Flash-1017 Base & EXL3 2.9 bpw Plus-Ten + Keys
+   - DeepSeek-AI, LibertAIDAI, and drowzeys.

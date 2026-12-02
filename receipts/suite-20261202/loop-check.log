@@ -1,0 +1,71 @@
+
+=============
+== PyTorch ==
+=============
+
+NVIDIA Release 26.07 (build 373437299)
+PyTorch Version 2.13.0a0+9186a08
+Container image Copyright (c) 2026, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+Copyright (c) 2014-2024 Facebook Inc.
+Copyright (c) 2011-2014 Idiap Research Institute (Ronan Collobert)
+Copyright (c) 2012-2014 Deepmind Technologies    (Koray Kavukcuoglu)
+Copyright (c) 2011-2012 NEC Laboratories America (Koray Kavukcuoglu)
+Copyright (c) 2011-2013 NYU                      (Clement Farabet)
+Copyright (c) 2006-2010 NEC Laboratories America (Ronan Collobert, Leon Bottou, Iain Melvin, Jason Weston)
+Copyright (c) 2006      Idiap Research Institute (Samy Bengio)
+Copyright (c) 2001-2004 Idiap Research Institute (Ronan Collobert, Samy Bengio, Johnny Mariethoz)
+Copyright (c) 2015      Google Inc.
+Copyright (c) 2015      Yangqing Jia
+Copyright (c) 2013-2016 The Caffe contributors
+All rights reserved.
+
+Various files include modifications (c) NVIDIA CORPORATION & AFFILIATES.  All rights reserved.
+
+GOVERNING TERMS: The software and materials are governed by the NVIDIA Software License Agreement
+(found at https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-software-license-agreement/)
+and the Product-Specific Terms for NVIDIA AI Products
+(found at https://www.nvidia.com/en-us/agreements/enterprise-software/product-specific-terms-for-ai-products/).
+
+NOTE: CUDA Forward Compatibility mode ENABLED.
+  Using CUDA 13.3 driver version 610.43.02 with kernel driver version 580.173.02.
+  See https://docs.nvidia.com/deploy/cuda-compatibility/ for details.
+
+NOTE: The SHMEM allocation limit is set to the default of 64MB.  This may be
+   insufficient for PyTorch.  NVIDIA recommends the use of the following flags:
+   docker run --gpus all --ipc=host --ulimit memlock=-1 --ulimit stack=67108864 ...
+
+PASS lora_a C=32 (packed [A1|A2]) == host reference, bitwise
+PASS lora_a C=32 vs oracle x @ [A1|A2]: rel 4.69063e-7
+PASS lora_b bf16 half 0 (t_ld 32) == host reference, bitwise
+PASS lora_b bf16 half 0 vs oracle base + lora_delta: 0 ulp
+PASS lora_b bf16 half 1 (t_ld 32) == host reference, bitwise
+PASS lora_b bf16 half 1 vs oracle base + lora_delta: 0 ulp
+PASS lora_a C=16 + lora_b f32 (x bf16) == host reference, bitwise
+PASS lora f32 site (x bf16) vs oracle: rel 1.6138075e-7
+PASS lora_a C=16 + lora_b f32 (x f32) == host reference, bitwise
+PASS lora f32 site (x f32) vs oracle: rel 1.4253445e-7
+PASS wo_a grouped lora (G=4) == host reference, bitwise
+PASS wo_a grouped lora vs oracle grouped_wo_a_lora_delta: 0 ulp
+PASS entry_mid (stat, mid) == host reference, bitwise
+PASS entry_mid vs oracle: mid rel 7.6422623e-7, stat rel 6.8752165e-8
+PASS entry_out vs host reference: 0 ulp (tanhf)
+PASS entry vs oracle entry_apply: 0 ulp
+PASS swiglu vs host reference: 0 ulp (expf)
+PASS swiglu vs oracle: 0 ulp
+PASS lora (K 5120, C 32, N 1280) at R=2048: two runs bitwise equal
+PASS lora_a K 5120 rows 0..3 == host reference, bitwise
+PASS lora rows invariant: R=1 (from row 2047) == R=2048, bitwise
+PASS lora rows invariant: R=6 (from row 2042) == R=2048, bitwise
+PASS lora rows invariant: R=16 (from row 2032) == R=2048, bitwise
+PASS lora rows invariant: R=48 (from row 2000) == R=2048, bitwise
+PASS wo_a grouped lora at R=2048: two runs bitwise equal
+PASS wo_a grouped lora rows invariant: R=1,6,16,48 == R=2048, bitwise
+PASS w2 lora (f32 site) at R=2048: two runs bitwise equal
+PASS w2 lora rows 0..2 == host reference, bitwise
+PASS w2 lora rows invariant: R=1,6,16,48 == R=2048, bitwise
+PASS entry (D 5120) at R=2048: two runs bitwise equal
+PASS entry_mid D 5120 rows 0..2 == host reference, bitwise
+PASS entry_out D 5120 rows 0..2 vs host reference: 1 ulp
+PASS entry rows invariant: R=1,6,16,48 == R=2048, bitwise
+PASS swiglu [R=2048, 1152] vs host reference: 0 ulp
+{"passed": 34, "failed": 0, "ok": true}

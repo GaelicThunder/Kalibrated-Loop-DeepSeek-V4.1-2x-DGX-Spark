@@ -1,0 +1,105 @@
+{
+  "nll_weighted": {
+    "tokens": 735,
+    "stock": 1.7203972433700043,
+    "r5a": 1.5767438200866284,
+    "delta": -0.14365342328337594,
+    "pct": -8.35001473275905
+  },
+  "nll_rows": [
+    {
+      "id": "en_printing_press",
+      "start_pos": 21,
+      "stock": {
+        "mean_nll": 1.9993659369379497,
+        "n_tokens": 278,
+        "ppl": 7.384372456414175,
+        "wall_s": 1.19
+      },
+      "r5a": {
+        "mean_nll": 1.8777305548139613,
+        "n_tokens": 278,
+        "ppl": 6.5386489058953705,
+        "wall_s": 0.92
+      }
+    },
+    {
+      "id": "en_bayes_medical",
+      "start_pos": 52,
+      "stock": {
+        "mean_nll": 1.1697641410079658,
+        "n_tokens": 255,
+        "ppl": 3.2212327922042516,
+        "wall_s": 0.71
+      },
+      "r5a": {
+        "mean_nll": 1.0454029756433822,
+        "n_tokens": 255,
+        "ppl": 2.8445445749010907,
+        "wall_s": 2.69
+      }
+    },
+    {
+      "id": "en_maritime_logistics",
+      "start_pos": 25,
+      "stock": {
+        "mean_nll": 2.031576175500851,
+        "n_tokens": 202,
+        "ppl": 7.6260969580797076,
+        "wall_s": 0.58
+      },
+      "r5a": {
+        "mean_nll": 1.8332666076055848,
+        "n_tokens": 202,
+        "ppl": 6.254283616387125,
+        "wall_s": 0.75
+      }
+    }
+  ],
+  "probes": [
+    {
+      "id": "en_prose",
+      "arm": "stock",
+      "finish": "length",
+      "ct": 700,
+      "rt": 700,
+      "wall_s": 18.5,
+      "tok_s": 37.8,
+      "chars": 0,
+      "preview": ""
+    },
+    {
+      "id": "en_prose",
+      "arm": "r5a",
+      "finish": "length",
+      "ct": 700,
+      "rt": 700,
+      "wall_s": 27.1,
+      "tok_s": 25.8,
+      "chars": 0,
+      "preview": ""
+    },
+    {
+      "id": "en_reason",
+      "arm": "stock",
+      "finish": "stop",
+      "ct": 730,
+      "rt": 432,
+      "wall_s": 9.7,
+      "tok_s": 75.0,
+      "chars": 755,
+      "preview": "Let \\(D\\) = has disease, \\(+\\) = tests positive.\n\n- Prevalence: \\(P(D)=1/1000\\)\n- Sensitivity: \\(P(+|D)=99/100\\)\n- Specificity: \\(P(-|\\text{no }D)=95/100\\), so false positive rate \\(P(+|\\text{no }D)=5/100=1/20\\)\n- \\(P(\\t"
+    },
+    {
+      "id": "en_reason",
+      "arm": "r5a",
+      "finish": "stop",
+      "ct": 625,
+      "rt": 403,
+      "wall_s": 14.3,
+      "tok_s": 43.6,
+      "chars": 567,
+      "preview": "Let \\(D\\) = has disease, \\(P\\) = tests positive.\n\n- Prevalence: \\(P(D)=1/1000\\)\n- Sensitivity: \\(P(P\\mid D)=99/100\\)\n- Specificity: \\(P(\\text{negative}\\mid \\text{no disease})=95/100\\), so false positive rate \\(P(P\\mid D^"
+    }
+  ]
+}

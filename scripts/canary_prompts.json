@@ -1,0 +1,498 @@
+{
+ "version": 1,
+ "notes": "Canary inputs for scripts/eval_canary.py. gate0: stock vs zero identity at temperature 0 (NLL over the whole prompt, nll_start=1). nll: start_pos 'auto' = the prepared token length of messages[:-1] (or messages[:target_from]), measured once under stock, so only the final assistant turn is scored; an int start_pos is used as-is. probes: paired stock vs r5a, thinking on.",
+ "gate0": [
+  {
+   "id": "g0_code",
+   "r5a_check": true,
+   "max_tokens": 128,
+   "nll_start": 1,
+   "messages": [
+    {
+     "role": "user",
+     "content": "Write a Python function `is_palindrome(s: str) -> bool` that ignores case and non-alphanumeric characters. Reply with the code only."
+    }
+   ]
+  },
+  {
+   "id": "g0_it",
+   "max_tokens": 128,
+   "nll_start": 1,
+   "messages": [
+    {
+     "role": "user",
+     "content": "Rispondi in italiano, in tre frasi: perché il cielo di giorno è azzurro e al tramonto diventa rosso?"
+    }
+   ]
+  },
+  {
+   "id": "g0_math",
+   "max_tokens": 128,
+   "nll_start": 1,
+   "messages": [
+    {
+     "role": "user",
+     "content": "A train leaves at 09:40 and arrives at 13:05 the same day. How long is the trip in minutes? Give the computation in one line, then the answer."
+    }
+   ]
+  }
+ ],
+ "nll": {
+  "code": [
+   {
+    "id": "code_intervals",
+    "start_pos": "auto",
+    "messages": [
+     {
+      "role": "user",
+      "content": "Write a Python function `merge_intervals(intervals)` that merges overlapping closed intervals and returns them sorted. Include type hints, a docstring with doctest examples, and a short note on complexity."
+     },
+     {
+      "role": "assistant",
+      "content": "Here is a straightforward O(n log n) implementation: sort by start, then sweep once and extend the current interval whenever the next one overlaps it.\n\n```python\nfrom __future__ import annotations\n\n\ndef merge_intervals(intervals: list[tuple[int, int]]) -> list[tuple[int, int]]:\n    \"\"\"Merge overlapping closed intervals.\n\n    Intervals that merely touch, such as ``(1, 3)`` and ``(3, 5)``, are merged too,\n    because both endpoints are inclusive.\n\n    >>> merge_intervals([(1, 3), (2, 6), (8, 10), (15, 18)])\n    [(1, 6), (8, 10), (15, 18)]\n    >>> merge_intervals([(1, 4), (4, 5)])\n    [(1, 5)]\n    >>> merge_intervals([])\n    []\n    \"\"\"\n    if not intervals:\n        return []\n    ordered = sorted(intervals, key=lambda iv: iv[0])\n    merged: list[tuple[int, int]] = [ordered[0]]\n    for start, end in ordered[1:]:\n        last_start, last_end = merged[-1]\n        if start <= last_end:\n            merged[-1] = (last_start, max(last_end, end))\n        else:\n            merged.append((start, end))\n    return merged\n\n\nif __name__ == \"__main__\":\n    import doctest\n\n    doctest.testmod()\n```\n\nA few notes on the design:\n\n- Sorting dominates the cost, so the function runs in O(n log n) time and uses O(n) extra space for the output.\n- Using `max(last_end, end)` matters: an interval fully contained in the previous one, such as `(2, 3)` inside `(1, 6)`, must not shrink the merged range.\n- If you need half-open intervals instead, change the overlap test to `start < last_end`, so that touching intervals stay separate.\n- The input list is never modified: `sorted` returns a new list, which keeps the function free of side effects."
+     }
+    ]
+   },
+   {
+    "id": "code_tokenbucket",
+    "start_pos": "auto",
+    "messages": [
+     {
+      "role": "user",
+      "content": "I need a thread-safe token-bucket rate limiter in Python for an HTTP client: `capacity` tokens, refilled at `rate` tokens per second, with a blocking `acquire()` that takes an optional timeout. Use the standard library only and add a couple of pytest tests."
+     },
+     {
+      "role": "assistant",
+      "content": "Below is a compact implementation built on `threading.Condition` and `time.monotonic()`. The bucket is refilled lazily: instead of a background thread, every call computes how many tokens accumulated since the last update.\n\n```python\nimport threading\nimport time\n\n\nclass TokenBucket:\n    \"\"\"Token bucket: holds at most `capacity` tokens, refilled at `rate` tokens per second.\"\"\"\n\n    def __init__(self, capacity: float, rate: float) -> None:\n        if capacity <= 0 or rate <= 0:\n            raise ValueError(\"capacity and rate must be positive\")\n        self.capacity = float(capacity)\n        self.rate = float(rate)\n        self._tokens = float(capacity)\n        self._updated = time.monotonic()\n        self._cond = threading.Condition()\n\n    def _refill(self) -> None:\n        now = time.monotonic()\n        self._tokens = min(self.capacity, self._tokens + (now - self._updated) * self.rate)\n        self._updated = now\n\n    def try_acquire(self, n: float = 1.0) -> bool:\n        with self._cond:\n            self._refill()\n            if self._tokens >= n:\n                self._tokens -= n\n                return True\n            return False\n\n    def acquire(self, n: float = 1.0, timeout: float | None = None) -> bool:\n        if n > self.capacity:\n            raise ValueError(\"cannot acquire more tokens than the bucket holds\")\n        deadline = None if timeout is None else time.monotonic() + timeout\n        with self._cond:\n            while True:\n                self._refill()\n                if self._tokens >= n:\n                    self._tokens -= n\n                    return True\n                wait = (n - self._tokens) / self.rate\n                if deadline is not None:\n                    remaining = deadline - time.monotonic()\n                    if remaining <= 0:\n                        return False\n                    wait = min(wait, remaining)\n                self._cond.wait(wait)\n```\n\nAnd the tests:\n\n```python\nimport threading\nimport time\n\nfrom ratelimit import TokenBucket\n\n\ndef test_burst_then_refill():\n    bucket = TokenBucket(capacity=3, rate=10)\n    assert all(bucket.try_acquire() for _ in range(3))\n    assert not bucket.try_acquire()\n    time.sleep(0.12)\n    assert bucket.try_acquire()\n\n\ndef test_timeout_expires():\n    bucket = TokenBucket(capacity=1, rate=0.5)\n    assert bucket.acquire()\n    start = time.monotonic()\n    assert not bucket.acquire(timeout=0.1)\n    assert time.monotonic() - start < 0.5\n\n\ndef test_concurrent_acquire_never_overspends():\n    bucket = TokenBucket(capacity=5, rate=1)\n    granted = []\n    threads = [threading.Thread(target=lambda: granted.append(bucket.try_acquire())) for _ in range(20)]\n    for t in threads:\n        t.start()\n    for t in threads:\n        t.join()\n    assert sum(granted) == 5\n```\n\nTwo details worth calling out: `time.monotonic()` is immune to wall-clock jumps (NTP corrections, daylight saving), and the waiting thread sleeps exactly as long as the missing tokens need, so there is no busy loop."
+     }
+    ]
+   },
+   {
+    "id": "code_cpp_overflow",
+    "start_pos": "auto",
+    "messages": [
+     {
+      "role": "user",
+      "content": "This C++ function on an ESP32 sometimes returns a nonsense average when the buffer is full. What is wrong and how do I fix it?\n\n```cpp\nuint16_t samples[512];\n\nuint16_t average(const uint16_t *buf, size_t n) {\n    uint16_t sum = 0;\n    for (size_t i = 0; i < n; i++) {\n        sum += buf[i];\n    }\n    return sum / n;\n}\n```"
+     },
+     {
+      "role": "assistant",
+      "content": "The accumulator overflows. `sum` is a `uint16_t`, so it can hold at most 65535. With 512 samples from a 12-bit ADC (values up to 4095) the true sum can reach 512 × 4095 = 2,096,640, far beyond that limit. Unsigned arithmetic wraps around modulo 65536, so the result is silently wrong instead of crashing, and it only shows up when the buffer is full or the readings are high.\n\nThere is a second, smaller issue: if `n` is zero the function divides by zero, which is undefined behaviour.\n\nHere is a corrected version:\n\n```cpp\n#include <cstddef>\n#include <cstdint>\n\nuint16_t average(const uint16_t *buf, size_t n) {\n    if (buf == nullptr || n == 0) {\n        return 0;\n    }\n    uint32_t sum = 0;  // 2^32 / 4095 > one million samples before overflow\n    for (size_t i = 0; i < n; i++) {\n        sum += buf[i];\n    }\n    return static_cast<uint16_t>((sum + n / 2) / n);  // rounded, not truncated\n}\n```\n\nWhat changed:\n\n1. The accumulator is now `uint32_t`, which is wide enough for any realistic buffer size. On the ESP32 a 32-bit add costs exactly the same as a 16-bit one, so there is no performance penalty.\n2. The `n == 0` case returns early instead of dividing by zero.\n3. Adding `n / 2` before the division rounds to the nearest integer, which removes the small downward bias of plain truncation.\n\nIf you call this from an interrupt or from several FreeRTOS tasks, also make sure the buffer is not being written while you read it, for example by double-buffering or by copying it inside a short critical section."
+     }
+    ]
+   }
+  ],
+  "italian": [
+   {
+    "id": "it_pompa_calore",
+    "start_pos": "auto",
+    "messages": [
+     {
+      "role": "user",
+      "content": "Mi spieghi in modo chiaro come funziona una pompa di calore e perché consuma meno di una caldaia a gas?"
+     },
+     {
+      "role": "assistant",
+      "content": "Certo. Una pompa di calore è, in sostanza, un frigorifero che lavora al contrario: invece di togliere calore dall'interno di un armadio per buttarlo fuori, lo preleva dall'ambiente esterno e lo porta dentro casa.\n\nIl cuore del sistema è un circuito chiuso in cui scorre un fluido refrigerante. Il ciclo si ripete continuamente in quattro fasi:\n\n1. **Evaporazione.** Nell'unità esterna il refrigerante, molto freddo e a bassa pressione, passa in uno scambiatore attraversato dall'aria. Anche se fuori ci sono cinque gradi, l'aria è comunque più calda del fluido, che assorbe calore ed evapora.\n2. **Compressione.** Il compressore, l'unico componente che consuma davvero elettricità, comprime il vapore. Aumentando la pressione aumenta anche la temperatura, che può superare i sessanta gradi.\n3. **Condensazione.** Il vapore caldo arriva nello scambiatore interno, cede il suo calore all'acqua dell'impianto o all'aria della stanza e torna liquido.\n4. **Espansione.** Una valvola fa calare di colpo la pressione, il liquido si raffredda di nuovo e il ciclo ricomincia.\n\nIl punto chiave è che l'elettricità non serve a produrre calore, ma solo a spostarlo. Per ogni chilowattora consumato dal compressore, una buona pompa di calore ne consegna in casa da tre a cinque: questo rapporto si chiama COP, coefficiente di prestazione. Una caldaia a gas, invece, può al massimo trasformare in calore l'energia contenuta nel combustibile, e anche i modelli a condensazione più efficienti restano poco sotto il cento per cento.\n\nCi sono però alcuni limiti da conoscere. Il rendimento cala quando fuori fa molto freddo, perché il salto di temperatura da superare diventa più grande. Funziona meglio con impianti a bassa temperatura, come il riscaldamento a pavimento o radiatori ben dimensionati, e in una casa isolata male rischia di lavorare sempre al massimo. Infine, il costo in bolletta dipende dal rapporto tra il prezzo dell'elettricità e quello del gas: con un COP medio di tre e mezzo, nella maggior parte dei casi il conto annuale risulta comunque più basso."
+     }
+    ]
+   },
+   {
+    "id": "it_porto_trieste",
+    "start_pos": "auto",
+    "messages": [
+     {
+      "role": "user",
+      "content": "Mi fai un riassunto della storia del porto di Trieste, dal Settecento a oggi?"
+     },
+     {
+      "role": "assistant",
+      "content": "La storia del porto di Trieste è legata in modo indissolubile alle vicende politiche dell'Europa centrale.\n\n**Il porto franco asburgico.** Nel 1719 l'imperatore Carlo VI dichiarò Trieste porto franco: le merci potevano entrare e uscire senza pagare dazi. Fu l'inizio di una crescita impetuosa. Maria Teresa e i suoi successori ampliarono la città, attirando mercanti greci, ebrei, serbi, armeni e tedeschi, che contribuirono a creare quel carattere cosmopolita che Trieste conserva ancora oggi.\n\n**L'Ottocento e la grande stagione.** Nel 1833 nacque il Lloyd Austriaco, che in pochi anni divenne una delle principali compagnie di navigazione del Mediterraneo. Nel 1857 la Ferrovia Meridionale collegò il porto a Vienna, rendendo Trieste lo sbocco naturale sul mare dell'intero Impero. L'apertura del canale di Suez, nel 1869, avvicinò l'Oriente e fece crescere i traffici con l'India e l'Estremo Oriente. Alla vigilia della Prima guerra mondiale Trieste era uno dei porti più importanti d'Europa.\n\n**Il Novecento e il declino relativo.** Con il passaggio all'Italia, dopo il 1918, la città perse il suo retroterra naturale: l'Impero non esisteva più e i nuovi confini tagliavano le vecchie rotte commerciali. Dopo la Seconda guerra mondiale Trieste visse anni sospesi come Territorio Libero, diviso in due zone, finché il Memorandum di Londra del 1954 restituì all'amministrazione italiana la città e il porto.\n\n**La ripresa.** Nel 1967 entrò in funzione l'oleodotto transalpino, che ancora oggi porta il greggio sbarcato a Trieste fino alle raffinerie della Baviera e dell'Austria. Negli ultimi decenni sono cresciuti il traffico dei traghetti con la Turchia e soprattutto il trasporto intermodale: gran parte dei container lascia il porto in treno, diretta verso l'Europa centrale. Oggi Trieste è il primo porto italiano per tonnellate movimentate e ha ritrovato, almeno in parte, il ruolo di ponte tra il Mediterraneo e il cuore del continente."
+     }
+    ]
+   },
+   {
+    "id": "it_mail_ritardo",
+    "start_pos": "auto",
+    "messages": [
+     {
+      "role": "user",
+      "content": "Un cliente mi ha scritto arrabbiato perché il suo ordine è in ritardo di una settimana. Il ritardo è colpa di un fornitore che ci ha consegnato tardi un componente. Mi scrivi una risposta cortese e professionale, che si scusi senza scaricare la colpa e proponga una soluzione concreta?"
+     },
+     {
+      "role": "assistant",
+      "content": "Ecco una proposta di risposta:\n\nGentile signor Ferri,\n\nla ringrazio per averci scritto e mi scuso sinceramente per il ritardo nella consegna del suo ordine. Capisco bene il disagio che questo le ha causato, soprattutto perché contava di ricevere la merce entro la data che le avevamo indicato.\n\nIl ritardo è dovuto a un problema nella nostra catena di approvvigionamento: uno dei componenti necessari ci è arrivato più tardi del previsto. Si tratta comunque di una nostra responsabilità, perché avremmo dovuto avvisarla non appena ci siamo resi conto del problema, invece di lasciarla senza notizie.\n\nLe confermo che il componente è ora disponibile e che il suo ordine è già in lavorazione. La spedizione partirà entro giovedì e le invieremo il numero di tracciamento non appena il pacco sarà affidato al corriere. Per scusarci del disagio, la spedizione sarà in modalità espressa senza alcun costo aggiuntivo e sul suo prossimo acquisto le riserveremo uno sconto del dieci per cento.\n\nSe nel frattempo avesse bisogno di qualsiasi informazione, può contattarmi direttamente a questo indirizzo oppure al numero 040 123 4567, dal lunedì al venerdì dalle 9 alle 18.\n\nLa ringrazio ancora per la pazienza e per la fiducia che ci accorda.\n\nCordiali saluti,\n\nLaura Comelli\nServizio clienti\n\nQualche consiglio: personalizza il nome del cliente e la data di spedizione, ed evita di nominare il fornitore. Al cliente interessa sapere quando riceverà l'ordine e che cosa fai per rimediare, non di chi è la colpa."
+     }
+    ]
+   }
+  ],
+  "hermes_tools": [
+   {
+    "id": "hermes_parallel_it",
+    "start_pos": "auto",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You are a function calling AI model. You are provided with function signatures within <tools></tools> XML tags. You may call one or more functions to assist with the user query. Don't make assumptions about what values to plug into functions. Here are the available tools: <tools>\n{\"type\": \"function\", \"function\": {\"name\": \"get_weather_forecast\", \"description\": \"Get the weather forecast for a city on a given date.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\", \"description\": \"City name, e.g. 'Bologna'\"}, \"date\": {\"type\": \"string\", \"description\": \"ISO date, YYYY-MM-DD\"}, \"units\": {\"type\": \"string\", \"enum\": [\"metric\", \"imperial\"]}}, \"required\": [\"city\", \"date\"]}}}\n{\"type\": \"function\", \"function\": {\"name\": \"search_restaurants\", \"description\": \"Search restaurants by location, cuisine, price level and party size.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"location\": {\"type\": \"string\"}, \"cuisine\": {\"type\": \"string\"}, \"max_price_level\": {\"type\": \"integer\", \"description\": \"1 (cheap) to 4 (expensive)\"}, \"party_size\": {\"type\": \"integer\"}, \"time\": {\"type\": \"string\", \"description\": \"HH:MM, 24h\"}}, \"required\": [\"location\", \"party_size\"]}}}\n</tools>\nFor each function call return a json object with function name and arguments within <tool_call></tool_call> XML tags as follows:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-dict>}\n</tool_call>\nToday is 2026-12-02."
+     },
+     {
+      "role": "user",
+      "content": "Che tempo farà domani a Bologna? E trovami una trattoria economica in centro per stasera alle 20:30, siamo in quattro."
+     },
+     {
+      "role": "assistant",
+      "content": "Ti servono due informazioni indipendenti, quindi faccio entrambe le richieste insieme: le previsioni per domani, 3 dicembre, e una ricerca di trattorie economiche in centro per quattro persone alle 20:30.\n<tool_call>\n{\"name\": \"get_weather_forecast\", \"arguments\": {\"city\": \"Bologna\", \"date\": \"2026-12-03\", \"units\": \"metric\"}}\n</tool_call>\n<tool_call>\n{\"name\": \"search_restaurants\", \"arguments\": {\"location\": \"Bologna, centro storico\", \"cuisine\": \"trattoria emiliana\", \"max_price_level\": 1, \"party_size\": 4, \"time\": \"20:30\"}}\n</tool_call>"
+     }
+    ]
+   },
+   {
+    "id": "hermes_nested_event",
+    "start_pos": "auto",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You are a function calling AI model. You are provided with function signatures within <tools></tools> XML tags. You may call one or more functions to assist with the user query. Don't make assumptions about what values to plug into functions. Here are the available tools: <tools>\n{\"type\": \"function\", \"function\": {\"name\": \"create_calendar_event\", \"description\": \"Create a calendar event and invite attendees.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"title\": {\"type\": \"string\"}, \"start\": {\"type\": \"string\", \"description\": \"ISO 8601 datetime with offset\"}, \"end\": {\"type\": \"string\", \"description\": \"ISO 8601 datetime with offset\"}, \"location\": {\"type\": \"object\", \"properties\": {\"name\": {\"type\": \"string\"}, \"address\": {\"type\": \"string\"}, \"city\": {\"type\": \"string\"}}, \"required\": [\"city\"]}, \"attendees\": {\"type\": \"array\", \"items\": {\"type\": \"object\", \"properties\": {\"name\": {\"type\": \"string\"}, \"email\": {\"type\": \"string\"}, \"optional\": {\"type\": \"boolean\"}}, \"required\": [\"email\"]}}, \"reminders_min\": {\"type\": \"array\", \"items\": {\"type\": \"integer\"}}}, \"required\": [\"title\", \"start\", \"end\", \"attendees\"]}}}\n{\"type\": \"function\", \"function\": {\"name\": \"send_email\", \"description\": \"Send an email.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"to\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"subject\": {\"type\": \"string\"}, \"body\": {\"type\": \"string\"}}, \"required\": [\"to\", \"subject\", \"body\"]}}}\n</tools>\nFor each function call return a json object with function name and arguments within <tool_call></tool_call> XML tags as follows:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-dict>}\n</tool_call>\nThe user's timezone is Europe/Rome. Today is Wednesday 2026-12-02."
+     },
+     {
+      "role": "user",
+      "content": "Set up a 90-minute design review next Tuesday at 3 pm in the Trieste office, meeting room Miramare, Via Roma 12. Invite Marco Rossi (marco.rossi@example.com) and Giulia Bianchi (giulia.bianchi@example.com); Giulia is optional. Remind me a day before and 15 minutes before."
+     },
+     {
+      "role": "assistant",
+      "content": "Next Tuesday is 2026-12-08. A 90-minute meeting starting at 15:00 ends at 16:30, and in December Rome is on CET, so the offset is +01:00. The reminders are 1440 and 15 minutes before the start.\n<tool_call>\n{\"name\": \"create_calendar_event\", \"arguments\": {\"title\": \"Design review\", \"start\": \"2026-12-08T15:00:00+01:00\", \"end\": \"2026-12-08T16:30:00+01:00\", \"location\": {\"name\": \"Meeting room Miramare\", \"address\": \"Via Roma 12\", \"city\": \"Trieste\"}, \"attendees\": [{\"name\": \"Marco Rossi\", \"email\": \"marco.rossi@example.com\", \"optional\": false}, {\"name\": \"Giulia Bianchi\", \"email\": \"giulia.bianchi@example.com\", \"optional\": true}], \"reminders_min\": [1440, 15]}}\n</tool_call>"
+     }
+    ]
+   },
+   {
+    "id": "hermes_followup_it",
+    "start_pos": "auto",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You are a function calling AI model. You are provided with function signatures within <tools></tools> XML tags. You may call one or more functions to assist with the user query. Don't make assumptions about what values to plug into functions. Here are the available tools: <tools>\n{\"type\": \"function\", \"function\": {\"name\": \"get_order_status\", \"description\": \"Look up an order by its id.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"order_id\": {\"type\": \"string\"}}, \"required\": [\"order_id\"]}}}\n{\"type\": \"function\", \"function\": {\"name\": \"issue_refund\", \"description\": \"Refund an order, fully or partially.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"order_id\": {\"type\": \"string\"}, \"amount_eur\": {\"type\": \"number\"}, \"reason\": {\"type\": \"string\"}}, \"required\": [\"order_id\", \"reason\"]}}}\n</tools>\nFor each function call return a json object with function name and arguments within <tool_call></tool_call> XML tags as follows:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-dict>}\n</tool_call>\nRispondi sempre in italiano."
+     },
+     {
+      "role": "user",
+      "content": "Ciao, l'ordine A-48213 doveva arrivare lunedì ma non ho ancora ricevuto niente. Dove si trova?"
+     },
+     {
+      "role": "assistant",
+      "content": "Controllo subito lo stato dell'ordine.\n<tool_call>\n{\"name\": \"get_order_status\", \"arguments\": {\"order_id\": \"A-48213\"}}\n</tool_call>"
+     },
+     {
+      "role": "user",
+      "content": "<tool_response>\n{\"name\": \"get_order_status\", \"content\": {\"order_id\": \"A-48213\", \"status\": \"in_transit\", \"carrier\": \"BRT\", \"tracking\": \"BRT0912775401\", \"shipped_at\": \"2026-11-27\", \"last_scan\": {\"at\": \"2026-12-01T18:42:00+01:00\", \"place\": \"Hub di Padova\"}, \"estimated_delivery\": \"2026-12-03\", \"items\": [{\"sku\": \"LMP-220\", \"name\": \"Lampada da scrivania\", \"qty\": 1}], \"total_eur\": 79.9}}\n</tool_response>"
+     },
+     {
+      "role": "assistant",
+      "content": "Ho controllato: il tuo ordine A-48213 è stato spedito il 27 novembre con il corriere BRT ed è in viaggio. L'ultima scansione risale a ieri sera alle 18:42, presso l'hub di Padova, e la consegna è prevista per domani, 3 dicembre.\n\nPuoi seguire la spedizione con il codice di tracciamento BRT0912775401 sul sito del corriere. Mi scuso per il ritardo rispetto alla data indicata inizialmente: purtroppo in questo periodo i corrieri sono molto carichi.\n\nSe domani il pacco non dovesse arrivare, scrivimi pure: verifico di nuovo con BRT e, se necessario, valutiamo insieme un rimborso o una nuova spedizione."
+     }
+    ]
+   }
+  ]
+ },
+ "probes": [
+  {
+   "id": "it_prose",
+   "kind": "text",
+   "lang": "it",
+   "thinking": true,
+   "max_tokens": 600,
+   "temperature": 0.6,
+   "source": "reference/dfly2_requests.json#it_prose",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Scrivi un racconto di circa 600 parole, in italiano, su una ragazza che ripara orologi in una bottega di Trieste durante una notte di bora. Stile letterario, con qualche dialogo."
+    }
+   ]
+  },
+  {
+   "id": "it_reason",
+   "kind": "text",
+   "lang": "it",
+   "thinking": true,
+   "max_tokens": 1500,
+   "temperature": 0.6,
+   "expect_regex": "\\b9\\s*(ore|h)\\b",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Una vasca vuota viene riempita da due rubinetti: il primo, da solo, la riempie in 6 ore, il secondo in 4 ore. Allo stesso tempo uno scarico aperto, da solo, la svuoterebbe in 12 ore. a) Con tutto aperto, in quante ore si riempie la vasca? b) Se invece il secondo rubinetto si guasta dopo la prima ora, quante ore servono in totale per riempirla? Ragiona passo per passo in italiano e concludi con una riga 'Risposta: a) ... ore, b) ... ore'."
+    }
+   ]
+  },
+  {
+   "id": "tool_it",
+   "kind": "tool",
+   "thinking": true,
+   "max_tokens": 1500,
+   "temperature": 0.6,
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "crea_evento_calendario",
+      "description": "Crea un evento nel calendario e invita i partecipanti.",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "titolo": {
+         "type": "string"
+        },
+        "inizio": {
+         "type": "string",
+         "description": "Data e ora ISO 8601 con fuso, es. 2026-12-10T15:00:00+01:00"
+        },
+        "fine": {
+         "type": "string",
+         "description": "Data e ora ISO 8601 con fuso"
+        },
+        "luogo": {
+         "type": "object",
+         "properties": {
+          "nome": {
+           "type": "string"
+          },
+          "indirizzo": {
+           "type": "string"
+          },
+          "citta": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "indirizzo",
+          "citta"
+         ]
+        },
+        "partecipanti": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "nome": {
+            "type": "string"
+           },
+           "email": {
+            "type": "string"
+           },
+           "facoltativo": {
+            "type": "boolean"
+           }
+          },
+          "required": [
+           "nome",
+           "email"
+          ]
+         }
+        },
+        "promemoria_minuti": {
+         "type": "array",
+         "items": {
+          "type": "integer"
+         }
+        }
+       },
+       "required": [
+        "titolo",
+        "inizio",
+        "fine",
+        "luogo",
+        "partecipanti"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "invia_email",
+      "description": "Invia una email.",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "destinatari": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        },
+        "oggetto": {
+         "type": "string"
+        },
+        "corpo": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "destinatari",
+        "oggetto",
+        "corpo"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "cerca_contatto",
+      "description": "Cerca un contatto in rubrica per nome.",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "nome": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "nome"
+       ]
+      }
+     }
+    }
+   ],
+   "expect": {
+    "name": "crea_evento_calendario",
+    "required": [
+     "titolo",
+     "inizio",
+     "fine",
+     "luogo.citta",
+     "luogo.indirizzo",
+     "partecipanti",
+     "partecipanti.0.nome",
+     "partecipanti.0.email",
+     "partecipanti.1.email"
+    ],
+    "min_items": {
+     "partecipanti": 2
+    }
+   },
+   "messages": [
+    {
+     "role": "system",
+     "content": "Sei un assistente che gestisce il calendario dell'utente. Oggi è mercoledì 2 dicembre 2026, fuso orario Europe/Rome."
+    },
+    {
+     "role": "user",
+     "content": "Fissami una riunione \"Revisione progetto BLE\" giovedì 10 dicembre dalle 15 alle 16:30 nella sala Miramare, via Roma 12, Trieste. Invita Marco Rossi (marco.rossi@example.com) e Giulia Bianchi (giulia.bianchi@example.com), che però è facoltativa. Mettimi un promemoria il giorno prima e uno 15 minuti prima."
+    }
+   ]
+  },
+  {
+   "id": "tool_code",
+   "kind": "tool",
+   "thinking": true,
+   "max_tokens": 1500,
+   "temperature": 0.6,
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "run_shell",
+      "description": "Run a shell command in the repository root and return stdout/stderr.",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        },
+        "timeout_s": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "read_file",
+      "description": "Read a file, optionally a line range.",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        },
+        "start_line": {
+         "type": "integer"
+        },
+        "end_line": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "path"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "edit_file",
+      "description": "Apply exact string replacements to a file.",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        },
+        "edits": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "old_string": {
+            "type": "string",
+            "description": "exact text to replace"
+           },
+           "new_string": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "old_string",
+           "new_string"
+          ]
+         }
+        }
+       },
+       "required": [
+        "path",
+        "edits"
+       ]
+      }
+     }
+    }
+   ],
+   "expect": {
+    "name": "edit_file",
+    "required": [
+     "path",
+     "edits",
+     "edits.0.old_string",
+     "edits.0.new_string"
+    ],
+    "min_items": {
+     "edits": 1
+    }
+   },
+   "messages": [
+    {
+     "role": "system",
+     "content": "You are a coding agent working in a Python repository. Use the tools to act."
+    },
+    {
+     "role": "user",
+     "content": "CI is red on `tests/test_durations.py::test_minutes_only`. I already reproduced it locally, here is everything you need:\n\n```\n$ pytest tests/test_durations.py -x -q\nF\n    def test_minutes_only():\n>       assert parse_duration(\"45m\") == 2700\n\nsrc/durations.py:11: in parse_duration\n    return int(hours) * 3600 + int(minutes) * 60 + int(seconds)\nE   TypeError: int() argument must be a string, a bytes-like object or a real number, not 'NoneType'\n```\n\n`src/durations.py`:\n\n```python\nimport re\n\n_PATTERN = re.compile(r\"^(?:(\\d+)h)?(?:(\\d+)m)?(?:(\\d+)s)?$\")\n\n\ndef parse_duration(text: str) -> int:\n    \"\"\"Return the number of seconds in strings like '1h30m', '45m', '2h5s'.\"\"\"\n    m = _PATTERN.match(text.strip())\n    if not m or not any(m.groups()):\n        raise ValueError(f\"invalid duration: {text!r}\")\n    hours, minutes, seconds = m.groups()\n    return int(hours) * 3600 + int(minutes) * 60 + int(seconds)\n```\n\nFix the bug now with `edit_file` (don't re-run the tests first, I've already done that)."
+    }
+   ]
+  }
+ ]
+}

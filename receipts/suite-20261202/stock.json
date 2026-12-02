@@ -1,0 +1,422 @@
+{
+  "label": "stock",
+  "server": "http://127.0.0.1:18893",
+  "ts": "2026-12-02 17:39:54",
+  "gate0": [
+    {
+      "id": "g0_code",
+      "sha": "ff594587d7d2a869",
+      "chars": 139,
+      "content": "```python\ndef is_palindrome(s: str) -> bool:\n    filtered = [c.lower() for c in s if c.isalnum()]\n    return filtered == filtered[::-1]\n```",
+      "ct": 42,
+      "wall_s": 0.9,
+      "speculative": {
+        "rounds": 8,
+        "drafted": 40,
+        "accepted": 34,
+        "acceptance_rate": 0.85,
+        "tokens_per_round": 5.25
+      },
+      "tensorfold": {
+        "enable_thinking": false,
+        "reasoning_effort": "none",
+        "engine": "lanes",
+        "tokens_per_second": 103.08854616931296,
+        "seconds": 0.898552582,
+        "prefill_seconds": 0.500799291,
+        "prefill_widths": [],
+        "prefill_raised": [],
+        "time_to_first_token": 0.501346636,
+        "sampling": "greedy",
+        "drafts": true,
+        "token_sha": "43a098c8e86a",
+        "min_rows": 6
+      },
+      "mean_nll": 3.5848510375206906,
+      "n_tokens": 35,
+      "sum_logprob": -125.46978631322418
+    },
+    {
+      "id": "g0_it",
+      "sha": "9cfce7ddaec787c3",
+      "chars": 472,
+      "content": "Di giorno il cielo appare azzurro perché le molecole dell'atmosfera diffondono maggiormente la luce blu (diffusione di Rayleigh) rispetto alle altre lunghezze d'onda. Al tramonto, la luce solare attraversa uno spessore d'atmosfera molto maggiore, per cui la componente blu viene quasi tutta dispersa e prevalgono i toni rossi e arancioni. Questo effetto è accentuato dalla presenza di particelle e aerosol che intensificano la diffusione delle lunghezze d'onda più lunghe.",
+      "ct": 125,
+      "wall_s": 1.987,
+      "speculative": {
+        "rounds": 54,
+        "drafted": 105,
+        "accepted": 71,
+        "acceptance_rate": 0.6761904761904762,
+        "tokens_per_round": 2.314814814814815
+      },
+      "tensorfold": {
+        "enable_thinking": false,
+        "reasoning_effort": "none",
+        "engine": "lanes",
+        "tokens_per_second": 67.33454922731802,
+        "seconds": 1.985340034,
+        "prefill_seconds": 0.143669753,
+        "prefill_widths": [],
+        "prefill_raised": [],
+        "time_to_first_token": 0.144742478,
+        "sampling": "greedy",
+        "drafts": true,
+        "token_sha": "0df61b690f6b",
+        "min_rows": 1
+      },
+      "mean_nll": 3.743781044187291,
+      "n_tokens": 34,
+      "sum_logprob": -127.2885555023679
+    },
+    {
+      "id": "g0_math",
+      "sha": "84a94f453c1dfaef",
+      "chars": 75,
+      "content": "13:05 - 09:40 = 3 hours 25 minutes = 205 minutes.  \n**Answer: 205 minutes**",
+      "ct": 29,
+      "wall_s": 0.501,
+      "speculative": {
+        "rounds": 8,
+        "drafted": 32,
+        "accepted": 20,
+        "acceptance_rate": 0.625,
+        "tokens_per_round": 3.625
+      },
+      "tensorfold": {
+        "enable_thinking": false,
+        "reasoning_effort": "none",
+        "engine": "lanes",
+        "tokens_per_second": 83.15107483885686,
+        "seconds": 0.499893177,
+        "prefill_seconds": 0.163132028,
+        "prefill_widths": [],
+        "prefill_raised": [],
+        "time_to_first_token": 0.163700831,
+        "sampling": "greedy",
+        "drafts": true,
+        "token_sha": "9e2a87a60216",
+        "min_rows": 3
+      },
+      "mean_nll": 3.9940975045789924,
+      "n_tokens": 41,
+      "sum_logprob": -163.75799768773868
+    }
+  ],
+  "nll": [
+    {
+      "id": "code_intervals",
+      "domain": "code",
+      "start_pos": 46,
+      "prompt_tokens": 121,
+      "mean_nll": 1.1153058930660307,
+      "sum_logprob": -83.6479419799523,
+      "n_tokens": 75,
+      "wall_s": 0.435
+    },
+    {
+      "id": "code_cpp_overflow",
+      "domain": "code",
+      "start_pos": 101,
+      "prompt_tokens": 120,
+      "mean_nll": 2.029443142162079,
+      "sum_logprob": -38.559419701079506,
+      "n_tokens": 19,
+      "wall_s": 0.367
+    },
+    {
+      "id": "it_pompa_calore",
+      "domain": "italian",
+      "start_pos": 35,
+      "prompt_tokens": 112,
+      "mean_nll": 1.4402305505958997,
+      "sum_logprob": -110.89775239588427,
+      "n_tokens": 77,
+      "wall_s": 0.365
+    },
+    {
+      "id": "it_porto_trieste",
+      "domain": "italian",
+      "start_pos": 27,
+      "prompt_tokens": 115,
+      "mean_nll": 1.5591585439947528,
+      "sum_logprob": -137.20595187153825,
+      "n_tokens": 88,
+      "wall_s": 0.396
+    }
+  ],
+  "mtp": [
+    {
+      "id": "it_prose",
+      "finish": "length",
+      "ct": 600,
+      "rt": 339,
+      "wall_s": 11.007,
+      "wall_tok_s": 54.5,
+      "speculative": {
+        "rounds": 326,
+        "drafted": 502,
+        "accepted": 273,
+        "acceptance_rate": 0.5438247011952191,
+        "tokens_per_round": 1.8404907975460123
+      },
+      "tensorfold": {
+        "enable_thinking": true,
+        "reasoning_effort": "high",
+        "engine": "lanes",
+        "tokens_per_second": 55.90293627714559,
+        "seconds": 11.0048959,
+        "prefill_seconds": 0.289773592,
+        "prefill_widths": [],
+        "prefill_raised": [],
+        "time_to_first_token": 0.290463467,
+        "sampling": "exact",
+        "drafts": true,
+        "token_sha": "a28a06afe58d",
+        "min_rows": 1
+      },
+      "tool_calls": 0,
+      "chars": 848,
+      "sha": "a0740d93a3042ba7",
+      "preview": "La bora arrivò su Trieste come un coltello affilato: prima fischiò tra i fili del tram, poi prese a spingere le persiane, a far tremare i vetri, a svuotare le strade. Marta era sola nella bottega di v"
+    },
+    {
+      "id": "it_reason",
+      "finish": "stop",
+      "ct": 699,
+      "rt": 301,
+      "wall_s": 7.95,
+      "wall_tok_s": 87.9,
+      "speculative": {
+        "rounds": 189,
+        "drafted": 677,
+        "accepted": 509,
+        "acceptance_rate": 0.7518463810930576,
+        "tokens_per_round": 3.6984126984126986
+      },
+      "tensorfold": {
+        "enable_thinking": true,
+        "reasoning_effort": "high",
+        "engine": "lanes",
+        "tokens_per_second": 92.15863814794318,
+        "seconds": 7.948244068,
+        "prefill_seconds": 0.37431877,
+        "prefill_widths": [],
+        "prefill_raised": [],
+        "time_to_first_token": 0.37523831,
+        "sampling": "exact",
+        "drafts": true,
+        "token_sha": "a20fa4318763",
+        "min_rows": 2
+      },
+      "tool_calls": 0,
+      "chars": 972,
+      "sha": "2240f197bf151c40",
+      "preview": "Calcolo le portate come frazioni di vasca riempita in 1 ora:\n\n- Primo rubinetto: \\(1/6\\) vasca/ora\n- Secondo rubinetto: \\(1/4\\) vasca/ora\n- Scarico: svuota \\(1/12\\) vasca/ora, quindi contribuisce come"
+    },
+    {
+      "id": "tool_it",
+      "finish": "tool_calls",
+      "ct": 437,
+      "rt": 186,
+      "wall_s": 5.35,
+      "wall_tok_s": 81.7,
+      "speculative": {
+        "rounds": 103,
+        "drafted": 428,
+        "accepted": 334,
+        "acceptance_rate": 0.780373831775701,
+        "tokens_per_round": 4.242718446601942
+      },
+      "tensorfold": {
+        "enable_thinking": true,
+        "reasoning_effort": "high",
+        "engine": "lanes",
+        "tokens_per_second": 94.47822992808624,
+        "seconds": 5.346842506,
+        "prefill_seconds": 0.731978051,
+        "prefill_widths": [],
+        "prefill_raised": [],
+        "time_to_first_token": 0.734369435,
+        "sampling": "exact",
+        "drafts": true,
+        "token_sha": "f1a7d1d0b794",
+        "min_rows": 3
+      },
+      "tool_calls": 1,
+      "chars": 0,
+      "sha": "0308274d1b24faa1",
+      "preview": ""
+    },
+    {
+      "id": "tool_code",
+      "finish": "tool_calls",
+      "ct": 245,
+      "rt": 95,
+      "wall_s": 3.384,
+      "wall_tok_s": 72.4,
+      "speculative": {
+        "rounds": 58,
+        "drafted": 232,
+        "accepted": 187,
+        "acceptance_rate": 0.8060344827586207,
+        "tokens_per_round": 4.224137931034483
+      },
+      "tensorfold": {
+        "enable_thinking": true,
+        "reasoning_effort": "high",
+        "engine": "lanes",
+        "tokens_per_second": 93.21813684054888,
+        "seconds": 3.380519567,
+        "prefill_seconds": 0.762868596,
+        "prefill_widths": [],
+        "prefill_raised": [],
+        "time_to_first_token": 0.764711802,
+        "sampling": "exact",
+        "drafts": true,
+        "token_sha": "07ba62926820",
+        "min_rows": 3
+      },
+      "tool_calls": 1,
+      "chars": 0,
+      "sha": "5d8c53e0f273bea0",
+      "preview": ""
+    },
+    {
+      "id": "code_dijkstra",
+      "finish": "stop",
+      "ct": 272,
+      "rt": 110,
+      "wall_s": 3.554,
+      "wall_tok_s": 76.5,
+      "speculative": {
+        "rounds": 81,
+        "drafted": 252,
+        "accepted": 191,
+        "acceptance_rate": 0.7579365079365079,
+        "tokens_per_round": 3.3580246913580245
+      },
+      "tensorfold": {
+        "enable_thinking": true,
+        "reasoning_effort": "high",
+        "engine": "lanes",
+        "tokens_per_second": 83.36508851060019,
+        "seconds": 3.551818213,
+        "prefill_seconds": 0.301027147,
+        "prefill_widths": [],
+        "prefill_raised": [],
+        "time_to_first_token": 0.301795886,
+        "sampling": "exact",
+        "drafts": true,
+        "token_sha": "3d4e27d5dc23",
+        "min_rows": 2
+      },
+      "tool_calls": 0,
+      "chars": 566,
+      "sha": "fc0d9874fae906bb",
+      "preview": "```python\nimport heapq\n\ndef dijkstra(graph: dict[str, list[tuple[str, int]]], src: str) -> dict[str, int]:\n    \"\"\"Return shortest distances from src using Dijkstra's algorithm.\"\"\"\n    dist: dict[str, "
+    },
+    {
+      "id": "code_lru",
+      "finish": "length",
+      "ct": 900,
+      "rt": 548,
+      "wall_s": 9.99,
+      "wall_tok_s": 90.1,
+      "speculative": {
+        "rounds": 223,
+        "drafted": 865,
+        "accepted": 676,
+        "acceptance_rate": 0.7815028901734105,
+        "tokens_per_round": 4.0358744394618835
+      },
+      "tensorfold": {
+        "enable_thinking": true,
+        "reasoning_effort": "high",
+        "engine": "lanes",
+        "tokens_per_second": 93.07184269133889,
+        "seconds": 9.988101596,
+        "prefill_seconds": 0.328866653,
+        "prefill_widths": [],
+        "prefill_raised": [],
+        "time_to_first_token": 0.330232114,
+        "sampling": "exact",
+        "drafts": true,
+        "token_sha": "d0c5532813c8",
+        "min_rows": 2
+      },
+      "tool_calls": 0,
+      "chars": 1337,
+      "sha": "a553d1a29d8e71bb",
+      "preview": "```python\nclass _Node:\n    __slots__ = (\"key\", \"value\", \"prev\", \"next\")\n\n    def __init__(self, key: int, value: int):\n        self.key = key\n        self.value = value\n        self.prev = None\n      "
+    },
+    {
+      "id": "en_prose_mtp",
+      "finish": "stop",
+      "ct": 540,
+      "rt": 252,
+      "wall_s": 9.507,
+      "wall_tok_s": 56.8,
+      "speculative": {
+        "rounds": 266,
+        "drafted": 482,
+        "accepted": 274,
+        "acceptance_rate": 0.5684647302904564,
+        "tokens_per_round": 2.030075187969925
+      },
+      "tensorfold": {
+        "enable_thinking": true,
+        "reasoning_effort": "high",
+        "engine": "lanes",
+        "tokens_per_second": 58.071148114109896,
+        "seconds": 9.505944493,
+        "prefill_seconds": 0.22410845,
+        "prefill_widths": [],
+        "prefill_raised": [],
+        "time_to_first_token": 0.224754373,
+        "sampling": "exact",
+        "drafts": true,
+        "token_sha": "e6c0dc27ea27",
+        "min_rows": 1
+      },
+      "tool_calls": 0,
+      "chars": 1519,
+      "sha": "264e038fa34bdbfd",
+      "preview": "The marine chronometer mattered because it offered a practical way to solve the “longitude problem”: determining a ship’s east–west position at sea. Latitude could be found from celestial observations"
+    },
+    {
+      "id": "en_math_mtp",
+      "finish": "stop",
+      "ct": 170,
+      "rt": 95,
+      "wall_s": 1.935,
+      "wall_tok_s": 87.8,
+      "speculative": {
+        "rounds": 40,
+        "drafted": 162,
+        "accepted": 130,
+        "acceptance_rate": 0.8024691358024691,
+        "tokens_per_round": 4.25
+      },
+      "tensorfold": {
+        "enable_thinking": true,
+        "reasoning_effort": "high",
+        "engine": "lanes",
+        "tokens_per_second": 101.12148798213629,
+        "seconds": 1.933342168,
+        "prefill_seconds": 0.262056923,
+        "prefill_widths": [],
+        "prefill_raised": [],
+        "time_to_first_token": 0.26288971,
+        "sampling": "greedy",
+        "drafts": true,
+        "token_sha": "96bcef94023b",
+        "min_rows": 2
+      },
+      "tool_calls": 0,
+      "chars": 186,
+      "sha": "9f3a85178d4ec9d9",
+      "preview": "\\[\nP(\\text{exactly 2 red})=\\frac{\\binom{5}{2}\\binom{7}{1}}{\\binom{12}{3}}\n=\\frac{10\\cdot 7}{220}\n=\\frac{70}{220}\n=\\boxed{\\frac{7}{22}}\n\\]\n\nSo the probability is \\(\\boxed{\\frac{7}{22}}\\)."
+    }
+  ]
+}
