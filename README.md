@@ -55,6 +55,21 @@ All comparisons are same-cluster, same-weights (`Plus-Ten EXL3 2.9 bpw + Keys wo
 - **GPQA-Diamond stayed flat (`20/25` vs `20/25`):** `R5-A@300` was SFT-trained for only 300 steps on English code, not RLVR-trained on general science. It does not hurt GPQA, and it cuts rambling/caps on hard coding, but big pass@1 jumps on general QA will wait for longer-trained / RLVR loop adapters — which will drop right into this same engine.
 - **Memory overhead:** `+228 MiB/rank` GPU arena (`+310 MiB` total active memory on rank 0). The 106 GB `native-cache-r{0,1}` files are mounted `:ro` and untouched.
 
+### 3. v1.2 (`next9-loop` + NGC `26.10` / CUDA `13.4` / Zig `0.17.1`) Speedups
+Integrating MiaAI-Lab PRs **#107 (`0052`)**, **#108 (`0053`)**, **#109 (`0054`)**, **#110 (`0055`)**, **#136 (`0070–0072`)**, **#137 (`0073–0085`)**, and **#140 (`NGC 26.10` + `Zig 0.17.1`)** on top of `next7-loop` (full A/B receipts in [`receipts/next9-20261203/next9_report.md`](receipts/next9-20261203/next9_report.md)):
+
+| Config (`TF_DS_DEPTH=2`, warmed graphs, 5-prompt suite) | Code | Italian | Think | **Agg Sampled** | **Accept %** | Prefill 5.9k |
+|---|---:|---:|---:|---:|---:|---:|
+| `next7`-equiv (`T26=0, T27=0`, `26.07`) | `43.9` | `40.2` | `44.6` | `42.84 t/s` | `56.8%` | — |
+| **`next9-loop` lossless** (`T26=1, T27=1, RDMA=19`, `26.07`) | `45.8` | `40.6` | `48.2` | **`44.65 t/s`** (`+4.2%`) | `59.9%` | `1,703 t/s` |
+| **`next9-loop` + `0053`** (`0.88,3` + `CAP=16,2` + `BOUND=1`, `26.07`) | **`59.0`** | **`43.8`** | **`55.5`** | **`51.91 t/s`** (**+21.2%**) | **`68.2%`** | `1,703 t/s` |
+| **`next9-loop` + `0053` (`26.10` + `Zig 0.17.1` + CUDA 13.4 EXL3 kit)** | `58.5` | `43.0` | `54.7` | **`51.13 t/s`** (**+19.4%**) | **`68.2%`** | **`1,951 t/s`** (**+14.6%**) |
+
+- **Lossless (`T26_KEYED_DRAFT=1` + `T27_DEVICE_DRAW=1` + `RDMA_CPUS=19`):** `+4.2%` decode (`+8%` on thinking) with **100% bit-exact** outputs (5/5 identical SHA), zero logits GPU→CPU copy, `/snapshot` session/pool telemetry, and `0070–0072` spill restore-after-drop.
+- **Opt-in `0053` (`EXPERT_PRUNE=0.88,3 EXPERT_CAP=16,2 PLACE_BOUND=1`):** verified clean on `dsv41-loop`'s `store_y=false` LoRA expert path (`+19..21%` decode, `68.2%` draft acceptance, identical 252/252 & 322/322 greedy outputs on code/IT; **lossy by design**, toggle off with `EXPERT_PRUNE=off`).
+- **Fourth bug caught & fixed (`deliver()` use-after-free in `zig/src/core/lane_host.zig`):** under `0084` `/snapshot`, `deliver()` called `h.finish(job)` before removing `job` from `h.admitted`, causing a use-after-free panic in `statusFn` on concurrent readers; fixed by removing `job` before `finish()` and locking `job.started`/`job.began` publication on ARM64 (`111/111` `lane_host` tests green).
+- **Depth-2 safety for `0052` (`TF_DS_PREFILL_SLICE`):** `nextSlice` / `sliceFitsCore` keep the looped core `[24, 36)` atomic inside one slice so interleaved decode rounds never overwrite loop anchor/LoRA scratch between pass 0 and pass 1 (frame kinds numbered `pass_keyed = 15`, `fill_slice = 16` to avoid colliding with `reload = 13` / `score = 14`).
+
 ---
 
 ## Architecture & Engineering Notes
@@ -109,7 +124,8 @@ All comparisons are same-cluster, same-weights (`Plus-Ten EXL3 2.9 bpw + Keys wo
 
 | Path | Description |
 |---|---|
-| [`patches/tensorfold-next6-to-next7-loop.patch`](patches/tensorfold-next6-to-next7-loop.patch) | Complete unified diff (`TensorFold-next6` → `next7-loop` v1.1: `TF_DS_DEPTH=2` + DSpark MTP + NVMe spill). |
+| [`patches/tensorfold-next6-to-next7-loop.patch`](patches/tensorfold-next6-to-next7-loop.patch) | Unified diff (`TensorFold-next6` → `next7-loop` v1.1: `TF_DS_DEPTH=2` + DSpark MTP + NVMe spill). |
+| [`patches/tensorfold-next7-loop-to-next9-loop.patch`](patches/tensorfold-next7-loop-to-next9-loop.patch) | Unified diff (`next7-loop` → `next9-loop` v1.2: `0052`/`0053`/`0054`/`0055`/`0070–0085` + depth-2 slice guard + `deliver()` UAF fix). |
 | [`zig_new/`](zig_new/) | Standalone copies of the 4 new Zig/CUDA files (`dsv41_loop.cu`, `loop_ops.zig`, `loop_adapter.zig`, `loop_check_main.zig`). |
 | [`python_oracle/`](python_oracle/) | Patched Python TensorFold reference oracle (`loop_adapter.py`, `model.py`, `graph.py`, `engine.py`, `app.py` — zero `weights.py` changes). |
 | [`deploy/`](deploy/) | Clean 2× DGX Spark launch scripts (`loop.env.example`, `serve-loop.sh`, `download-adapter.sh`). |
@@ -128,7 +144,7 @@ This port stands directly on the work of a remarkable open-source community — 
 - **`sushi-dsv41-loop-v1` format & Zig loop reference (`sushi` PR #280):** **Beamsters** ([`beamivalice/sushi`](https://github.com/beamivalice/sushi), `@Beamsters1`).
 - **TensorFold:** **Ash Hart** ([`ashhart/TensorFold`](https://github.com/ashhart/TensorFold), `@ashxhart`).
 - **Native Zig DeepSeek-V4.1 TP2 CUDA engine & DGX Spark optimizations:** **Bertholomus AI** ([`bertholomus/TensorFold`](https://github.com/bertholomus/TensorFold) `deepseek-v41-zig`, `@bertholomusai`) and **Blackwellboy** (`BLACKFOLD` recipe, `TF_DS_ENGRAM_LEAD`, `TF_FILL_CHUNKS`, `TF_DS_SOLO_OVERHEAD`).
-- **2× DGX Spark `next6` patch series (NVMe KV spill, CUDA graph cap, RDMA nap, draft calibration):** **MiaAI-Lab** ([`MiaAI-Lab/DeepSeek-v4.1-Flash-1017-2x-DGX-Sparks`](https://github.com/MiaAI-Lab/DeepSeek-v4.1-Flash-1017-2x-DGX-Sparks), `@MiaAI_lab`).
+- **2× DGX Spark `next6` & follow-up patch series (NVMe KV spill, CUDA graph cap, RDMA nap, draft calibration, PRs #107/#108/#109/#110/#136/#137/#140):** **MiaAI-Lab** ([`MiaAI-Lab/DeepSeek-v4.1-Flash-1017-2x-DGX-Sparks`](https://github.com/MiaAI-Lab/DeepSeek-v4.1-Flash-1017-2x-DGX-Sparks), `@MiaAI_lab`) and contributors (`hecisaza`, `Takle`).
 - **Python TensorFold `deepseek-v41-tp2` branch & container recipe (used by `python_oracle/`):** **JJ Eaton** (`@jayleaton`) and **Luis Catacora** (`@lucataco`).
 - **Base model, EXL3 2.9 bpw Plus-Ten & Keys abliteration:** **DeepSeek-AI** (`DeepSeek-V4.1-Flash-1017`), **LibertAIDAI**, and **drowzeys** ([`drowzeys/keys-DeepSeek-V4.1-Flash-1017-Abliterated`](https://huggingface.co/drowzeys/keys-DeepSeek-V4.1-Flash-1017-Abliterated)).
 - **Discovery / spotlight:** **Ivan Fioravanti** (`@ivanfioravanti`).
