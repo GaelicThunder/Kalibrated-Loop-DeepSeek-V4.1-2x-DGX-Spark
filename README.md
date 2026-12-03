@@ -124,7 +124,7 @@ All comparisons are same-cluster, same-weights (`Plus-Ten EXL3 2.9 bpw + Keys wo
 
 This port stands directly on the work of a remarkable open-source community — full credit to every upstream author:
 
-- **Loop adapter weights (`R5-A@300`, 35.4M FP32) & recurrent-depth training:** **Jason Titus** ([`jasontitus/dsv41-loop-eval`](https://github.com/jasontitus/dsv41-loop-eval), [`jasontitus/mlx-stq-trainer`](https://github.com/jasontitus/mlx-stq-trainer)) — trained and released the `R5-A@300` checkpoint.
+- **Loop adapter weights (`R5-A@300`, 35.4M FP32) & recurrent-depth training:** **Jason Titus** ([`jasontitus/dsv41-loop-eval`](https://github.com/jasontitus/dsv41-loop-eval), [`jasontitus/mlx-stq-trainer`](https://github.com/jasontitus/mlx-stq-trainer), `@jasontitus`) — trained and released the `R5-A@300` checkpoint.
 - **`sushi-dsv41-loop-v1` format & Zig loop reference (`sushi` PR #280):** **Beamsters** ([`beamivalice/sushi`](https://github.com/beamivalice/sushi), `@Beamsters1`).
 - **TensorFold:** **Ash Hart** ([`ashhart/TensorFold`](https://github.com/ashhart/TensorFold), `@ashxhart`).
 - **Native Zig DeepSeek-V4.1 TP2 CUDA engine & DGX Spark optimizations:** **Bertholomus AI** ([`bertholomus/TensorFold`](https://github.com/bertholomus/TensorFold) `deepseek-v41-zig`, `@bertholomusai`) and **Blackwellboy** (`BLACKFOLD` recipe, `TF_DS_ENGRAM_LEAD`, `TF_FILL_CHUNKS`, `TF_DS_SOLO_OVERHEAD`).
