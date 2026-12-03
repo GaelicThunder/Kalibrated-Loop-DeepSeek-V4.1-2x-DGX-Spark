@@ -56,6 +56,9 @@ All comparisons are same-cluster, same-weights (`Plus-Ten EXL3 2.9 bpw + Keys wo
 - **Memory overhead:** `+228 MiB/rank` GPU arena (`+310 MiB` total active memory on rank 0). The 106 GB `native-cache-r{0,1}` files are mounted `:ro` and untouched.
 
 ### 3. v1.2 (`next9-loop` + NGC `26.10` / CUDA `13.4` / Zig `0.17.1`) Speedups
+
+![Kalibrated Loop v1.2 — Next9-Loop & NGC 26.10 Benchmarks](assets/kalibrated-loop-v1.2-card.png)
+
 Integrating MiaAI-Lab PRs **#107 (`0052`)**, **#108 (`0053`)**, **#109 (`0054`)**, **#110 (`0055`)**, **#136 (`0070–0072`)**, **#137 (`0073–0085`)**, and **#140 (`NGC 26.10` + `Zig 0.17.1`)** on top of `next7-loop` (full A/B receipts in [`receipts/next9-20261203/next9_report.md`](receipts/next9-20261203/next9_report.md)):
 
 | Config (`TF_DS_DEPTH=2`, warmed graphs, 5-prompt suite) | Code | Italian | Think | **Agg Sampled** | **Accept %** | Prefill 5.9k |
