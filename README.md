@@ -111,6 +111,21 @@ Integrating MiaAI-Lab PRs **#107 (`0052`)**, **#108 (`0053`)**, **#109 (`0054`)*
    ```
    Boots in **~45s** on 2× DGX Spark with `TF_DS_DEPTH=2`, DSpark MTP, and dedicated NVMe spill (`24 GiB`).
 
+#### Optional launcher settings
+
+`serve-loop.sh` reads these from `loop.env`; the defaults preserve the stock launch:
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `HOST` | `127.0.0.1` | listen address; set `0.0.0.0` to serve beyond this node |
+| `REASONING_EFFORT` | empty | `low`/`medium`/`high`/`xhigh`; empty uses the chat template's default |
+| `THINKING_BUDGET` | empty | reasoning-token cap; empty means no cap |
+| `ROUND_ROWS` | empty | `16` matches the pinned kit's row kernels (upstream issue #23) |
+| `DRAFTS` | `1` | `0` passes `--no-drafts` here and `--drafts 0` on rank 1 |
+| `LOOP_GUARD` | empty | the prebuilt native binaries refuse `--loop-guard` |
+
+`HEAD_TEMPLATE` and `WORKER_TEMPLATE` are mounted only when set; leave them empty if the model directory already contains `chat_template.jinja`.
+
 ### Option B — Build from Source on `TensorFold-next6`
 1. Apply [`patches/tensorfold-next6-to-next7-loop.patch`](patches/tensorfold-next6-to-next7-loop.patch) on top of a `TensorFold-next6` checkout (`zig/` directory — 17 files touched, 4 new files, zero changes to `weights.py` or rank cache format):
    ```bash
