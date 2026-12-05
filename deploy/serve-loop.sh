@@ -2,8 +2,19 @@
 # serve-loop.sh start|stop|status — Kalibrated Loop (TensorFold next7-loop v1.1, TP2 on 2x DGX Spark).
 set -euo pipefail
 cd "$(dirname "$0")"
+# Environment variables win over loop.env, as in the Mia recipe's config.sh.
+declare -A _env=()
+while IFS= read -r _n; do
+  [[ "$_n" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]] && _env[$_n]=${!_n}
+done < <(compgen -e)
 . ./loop.env
+for _n in "${!_env[@]}"; do export "$_n=${_env[$_n]}"; done
+unset _env _n
 NAME=dsv41-loop
+LOG_DIR="${LOG_DIR:-$HOME/.cache/dsv41-tensorfold/logs}"
+LOG_KEEP="${LOG_KEEP:-10}"
+SAVE_LOGS="${SAVE_LOGS:-1}"
+STOP_TIMEOUT="${STOP_TIMEOUT:-30}"
 # Optional launcher knobs; the defaults preserve the previous behaviour.
 HOST="${HOST:-127.0.0.1}"                  # 0.0.0.0 to serve beyond this node
 DRAFTS="${DRAFTS:-1}"                      # 0: --no-drafts here and --drafts 0 on rank 1
@@ -22,8 +33,26 @@ running() {
 }
 
 stop() {
+  local stamp log0 log1 here=0 there=0
+  stamp=$(date +%Y%m%d-%H%M%S)
+  if docker ps -a --format '{{.Names}}' | grep -qx "$NAME"; then here=1; fi
+  if $W "docker ps -a --format '{{.Names}}'" | grep -qx "$NAME"; then there=1; fi
+  if [ "$SAVE_LOGS" = 1 ]; then
+    mkdir -p "$LOG_DIR"
+    log0="$LOG_DIR/rank0-$stamp.log"
+    log1="$LOG_DIR/rank1-$stamp.log"
+    [ "$here" = 1 ] && docker logs "$NAME" >"$log0" 2>&1 || true
+    [ "$there" = 1 ] && $W "docker logs $NAME" >"$log1" 2>&1 || true
+    for f in "$log0" "$log1"; do
+      if [ -s "$f" ]; then gzip -f "$f" || true; else rm -f "$f"; fi
+    done
+    ls -1t "$LOG_DIR"/rank0-*.log.gz 2>/dev/null | tail -n +$((LOG_KEEP + 1)) | xargs -r rm -f || true
+    ls -1t "$LOG_DIR"/rank1-*.log.gz 2>/dev/null | tail -n +$((LOG_KEEP + 1)) | xargs -r rm -f || true
+  fi
+  docker stop -t "$STOP_TIMEOUT" "$NAME" >/dev/null 2>&1 || true
   docker rm -f "$NAME" >/dev/null 2>&1 && echo "rank 0 stopped" || true
-  $W "docker rm -f $NAME >/dev/null 2>&1 && echo 'rank 1 stopped' || true"
+  $W "docker stop -t $STOP_TIMEOUT $NAME >/dev/null 2>&1 || true; docker rm -f $NAME >/dev/null 2>&1 && echo 'rank 1 stopped' || true" ||
+    echo "WARN: could not stop rank 1 (worker unreachable?)" >&2
 }
 
 status() {

@@ -105,11 +105,29 @@ Integrating MiaAI-Lab PRs **#107 (`0052`)**, **#108 (`0053`)**, **#109 (`0054`)*
    ```
    Or pull the adapter directly from Jason Titus' official release using [`deploy/download-adapter.sh`](deploy/download-adapter.sh).
 2. Stage `r5a-000300` onto both rank 0 and rank 1 (and drop page cache on GB10 unified memory after copying!).
-3. Copy [`deploy/loop.env.example`](deploy/loop.env.example) to `loop.env`, fill in your node paths/IPs, and launch:
+3. Copy [`deploy/loop.env.example`](deploy/loop.env.example) to `deploy/loop.env`, fill in your node paths/IPs, and launch:
    ```bash
-   ./deploy/serve-loop.sh start
+   ./start.sh
    ```
    Boots in **~45s** on 2× DGX Spark with `TF_DS_DEPTH=2`, DSpark MTP, and dedicated NVMe spill (`24 GiB`).
+
+#### Start/stop interface (Mia-recipe style)
+
+The top-level scripts mirror the Mia AI Lab two-Spark recipe, so the same habits work here:
+
+```bash
+./start.sh                 # start rank 1 then rank 0, wait for /health
+./start.sh restart         # stop (saving logs) and start again
+./stop.sh                  # stop both ranks, save each rank's log
+./start.sh status          # health + container status
+./start.sh logs            # follow rank 0's log
+FOREGROUND=1 ./start.sh    # attach to rank 0's log after boot
+DRY_RUN=1 ./stop.sh        # show what would stop
+```
+
+Environment variables override `deploy/loop.env`, as in the Mia recipe:
+`PORT=9000 CONTEXT=262144 ./start.sh restart`. Logs go to
+`~/.cache/dsv41-tensorfold/logs` (`LOG_DIR`, `LOG_KEEP`).
 
 #### Optional launcher settings
 
@@ -146,6 +164,7 @@ Integrating MiaAI-Lab PRs **#107 (`0052`)**, **#108 (`0053`)**, **#109 (`0054`)*
 | [`patches/tensorfold-next7-loop-to-next9-loop.patch`](patches/tensorfold-next7-loop-to-next9-loop.patch) | Unified diff (`next7-loop` → `next9-loop` v1.2: `0052`/`0053`/`0054`/`0055`/`0070–0085` + depth-2 slice guard + `deliver()` UAF fix). |
 | [`zig_new/`](zig_new/) | Standalone copies of the 4 new Zig/CUDA files (`dsv41_loop.cu`, `loop_ops.zig`, `loop_adapter.zig`, `loop_check_main.zig`). |
 | [`python_oracle/`](python_oracle/) | Patched Python TensorFold reference oracle (`loop_adapter.py`, `model.py`, `graph.py`, `engine.py`, `app.py` — zero `weights.py` changes). |
+| [`start.sh`](start.sh) / [`stop.sh`](stop.sh) | Mia-recipe-style entry point (`start`, `restart`, `status`, `logs`; stop saves each rank's log). |
 | [`deploy/`](deploy/) | Clean 2× DGX Spark launch scripts (`loop.env.example`, `serve-loop.sh`, `download-adapter.sh`). |
 | [`scripts/`](scripts/) | Evaluation harnesses (Gate 0, NLL across 4 domains, GPQA-Diamond, MTP A/B, LiveCodeBench `r13`). |
 | [`tests/`](tests/) | CPU parity tests (`test_loop_parity.py`) and eval suite unit tests (`test_eval_suite.py`). |
